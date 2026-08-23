@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+﻿import { useState, useEffect, useCallback } from 'react'
 import UploadForm from './components/UploadForm'
 import MeetingList from './components/MeetingList'
 import MeetingDetail from './components/MeetingDetail'
@@ -22,7 +22,6 @@ export default function App() {
 
   useEffect(() => {
     fetchMeetings()
-    // Refresh list every 5s to pick up status changes
     const interval = setInterval(fetchMeetings, 5000)
     return () => clearInterval(interval)
   }, [fetchMeetings])
@@ -39,61 +38,59 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <div className="min-h-screen bg-gray-900 text-gray-200">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center gap-3">
-          <span className="text-2xl">🎙️</span>
+      <header className="bg-gray-800 border-b border-gray-700 shadow-md">
+        <div className="max-w-[1400px] mx-auto px-6 py-4 flex items-center gap-3">
+          <span className="text-3xl">🎙️</span>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Meeting Summarizer</h1>
+            <h1 className="text-xl font-bold text-white">Meeting Summarizer</h1>
             <p className="text-xs text-gray-400">Powered by Whisper + OpenRouter AI</p>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        {/* Upload Section */}
-        <div className="mb-8">
-          <UploadForm onNewMeeting={handleNewMeeting} />
-        </div>
-
-        {/* Content Area */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Meetings List */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl shadow p-4">
-              <h2 className="text-base font-semibold text-gray-800 mb-3 flex items-center justify-between">
-                <span>My Meetings</span>
-                <span className="text-xs font-normal text-gray-400">{meetings.length} total</span>
+      <main className="max-w-[1400px] mx-auto px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
+          {/* Left Column: Upload (top) and History (bottom) */}
+          <div className="lg:col-span-4 flex flex-col gap-6 h-full">
+            <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700 shrink-0">
+              <UploadForm onNewMeeting={handleNewMeeting} />
+            </div>
+            
+            <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700 flex-1 overflow-hidden flex flex-col">
+              <h2 className="text-base font-semibold text-gray-100 mb-4 flex items-center justify-between">
+                <span>Meeting History</span>
+                <span className="text-xs font-normal text-gray-400 bg-gray-700 px-2 py-1 rounded-full">{meetings.length}</span>
               </h2>
-              {loadingList ? (
-                <p className="text-sm text-gray-400 text-center py-8">Loading...</p>
-              ) : (
-                <MeetingList
-                  meetings={meetings}
-                  selectedId={selectedId}
-                  onSelect={setSelectedId}
-                  onRefresh={fetchMeetings}
-                />
-              )}
+              <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                {loadingList ? (
+                  <p className="text-sm text-gray-400 text-center py-8">Loading...</p>
+                ) : (
+                  <MeetingList
+                    meetings={meetings}
+                    selectedId={selectedId}
+                    onSelect={setSelectedId}
+                    onRefresh={fetchMeetings}
+                  />
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Meeting Detail */}
-          <div className="lg:col-span-2">
-            <div className="bg-white rounded-2xl shadow p-6 min-h-64">
-              {selectedId ? (
-                <MeetingDetail
-                  meetingId={selectedId}
-                  onStatusChange={handleStatusChange}
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center h-64 text-gray-300">
-                  <div className="text-5xl mb-3">📋</div>
-                  <p className="text-sm">Select a meeting to view its summary</p>
-                </div>
-              )}
-            </div>
+          {/* Right Column: Detail / Summary */}
+          <div className="lg:col-span-8 bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700 overflow-y-auto custom-scrollbar h-full">
+            {selectedId ? (
+              <MeetingDetail
+                meetingId={selectedId}
+                onStatusChange={handleStatusChange}
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                <div className="text-6xl mb-4 opacity-50">📋</div>
+                <p className="text-lg">Select a meeting from the history to view its summary</p>
+              </div>
+            )}
           </div>
         </div>
       </main>

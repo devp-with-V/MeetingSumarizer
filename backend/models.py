@@ -1,4 +1,4 @@
-﻿from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON
+from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, JSON
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from backend.database import Base
@@ -11,8 +11,8 @@ class Meeting(Base):
     original_name = Column(String, nullable=False)
     status = Column(String, default="uploaded")  # uploaded | transcribed | completed | error
     upload_time = Column(DateTime, default=datetime.utcnow)
-    transcript = relationship("Transcript", back_populates="meeting", uselist=False)
-    summary = relationship("Summary", back_populates="meeting", uselist=False)
+    transcript = relationship("Transcript", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
+    summary = relationship("Summary", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
 
 
 class Transcript(Base):

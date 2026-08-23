@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+﻿import { useState, useRef } from 'react'
 import { uploadMeeting, processMeeting } from '../api'
 
 export default function UploadForm({ onNewMeeting }) {
@@ -9,8 +9,6 @@ export default function UploadForm({ onNewMeeting }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const inputRef = useRef()
-
-  const allowed = ['audio/mpeg', 'audio/wav', 'audio/mp4', 'audio/x-m4a', 'audio/webm', 'audio/ogg', 'audio/flac', 'video/mp4', 'video/webm']
 
   const handleFile = (f) => {
     if (!f) return
@@ -34,7 +32,7 @@ export default function UploadForm({ onNewMeeting }) {
       const { data: meeting } = await uploadMeeting(file, (e) => {
         setProgress(Math.round((e.loaded * 100) / e.total))
       })
-      setMessage('Processing: transcribing + summarizing (this may take a minute)...')
+      setMessage('Processing... (this may take a minute)')
       await processMeeting(meeting.id)
       setMessage('Done! Processing in background.')
       setFile(null)
@@ -48,16 +46,15 @@ export default function UploadForm({ onNewMeeting }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow p-6 max-w-xl mx-auto">
-      <h2 className="text-xl font-semibold text-gray-800 mb-4">Upload Meeting Audio</h2>
-
+    <div className="w-full">
+      <h2 className="text-lg font-semibold text-gray-100 mb-3">Upload Audio</h2>
       <div
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
-          dragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-blue-400 hover:bg-gray-50'
+        className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
+          dragging ? 'border-indigo-500 bg-indigo-500/10' : 'border-gray-600 hover:border-indigo-400 hover:bg-gray-700/50 bg-gray-700/30'
         }`}
       >
         <input
@@ -67,32 +64,32 @@ export default function UploadForm({ onNewMeeting }) {
           className="hidden"
           onChange={(e) => handleFile(e.target.files[0])}
         />
-        <div className="text-4xl mb-2">🎙️</div>
+        <div className="text-3xl mb-2 opacity-80">🎙️</div>
         {file ? (
-          <p className="text-sm font-medium text-blue-600">{file.name}</p>
+          <p className="text-sm font-medium text-indigo-400 truncate px-2">{file.name}</p>
         ) : (
-          <p className="text-sm text-gray-500">Drag & drop audio file here, or click to browse<br />
-            <span className="text-xs text-gray-400">MP3, WAV, M4A, WebM, OGG, FLAC supported</span>
+          <p className="text-sm text-gray-400">Drag & drop or click to browse<br />
+            <span className="text-xs text-gray-500 mt-1 block">MP3, WAV, M4A, WebM</span>
           </p>
         )}
       </div>
 
       {uploading && progress > 0 && (
         <div className="mt-3">
-          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div className="h-2 bg-blue-500 rounded-full transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-indigo-500 rounded-full transition-all" style={{ width: `${progress}%` }} />
           </div>
-          <p className="text-xs text-gray-500 mt-1">{progress}% uploaded</p>
+          <p className="text-xs text-gray-400 mt-1">{progress}% uploaded</p>
         </div>
       )}
 
-      {message && <p className="mt-3 text-sm text-blue-600">{message}</p>}
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {message && <p className="mt-3 text-sm text-indigo-400 font-medium">{message}</p>}
+      {error && <p className="mt-3 text-sm text-red-400 font-medium">{error}</p>}
 
       <button
         onClick={handleSubmit}
         disabled={!file || uploading}
-        className="mt-4 w-full py-2 px-4 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="mt-4 w-full py-2.5 px-4 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         {uploading ? 'Processing...' : 'Upload & Summarize'}
       </button>
