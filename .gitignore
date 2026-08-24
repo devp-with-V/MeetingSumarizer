@@ -22,6 +22,8 @@ env/
 # Uploads (audio files)
 backend/uploads/
 
+uploads/
+
 # Node
 node_modules/
 frontend/dist/
